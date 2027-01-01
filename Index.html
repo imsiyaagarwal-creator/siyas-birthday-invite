@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Siya’s birthday party</title>
+<meta name="claude:search" content="An influencer-themed birthday party invitation styled like a social media post, with party music and an RSVP form that sends the reply as a WhatsApp message.">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=DM+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffd9ec;--card:#fff;--ink:#2b0b3f;--pink:#e5187a;--violet:#6a2cf5;--sun:#ffd43b;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1d0a2e;--card:#321448;--ink:#fff0fa}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1d0a2e;--card:#321448;--ink:#fff0fa}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif}
+main{max-width:440px;margin:auto;padding:16px}
+.card{background:var(--card);border-radius:24px;overflow:hidden;margin-bottom:18px}
+.top{display:flex;gap:12px;align-items:center;padding:14px}
+.ring{width:56px;height:56px;border-radius:50%;padding:3px;background:conic-gradient(var(--sun),var(--pink),var(--violet),var(--sun))}
+.ring span{display:grid;place-items:center;height:100%;border-radius:50%;background:var(--card);font-size:26px}
+.photo{position:relative;min-height:380px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;color:#fff;background:radial-gradient(circle at 20% 15%,var(--sun),transparent 35%),linear-gradient(150deg,var(--pink),var(--violet));cursor:pointer;user-select:none}
+h1{font:400 clamp(44px,14vw,64px)/1.05 "Bagel Fat One",cursive;margin:12px}
+.stickers{font-size:38px;letter-spacing:10px}
+.pop{position:absolute;font-size:44px;pointer-events:none;animation:up 1.2s forwards}
+@keyframes up{to{transform:translateY(-140px) scale(1.6);opacity:0}}
+.pad{padding:16px}
+button,.btn{font:700 16px "DM Sans",sans-serif;border:0;border-radius:99px;padding:12px 18px;background:var(--pink);color:#fff;cursor:pointer;text-decoration:none;display:inline-block}
+.plain{background:none;color:var(--ink);padding:4px 8px 4px 0;font-size:22px}
+h2{font:400 28px "Bagel Fat One",cursive;margin:0 0 8px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0}dt{font-weight:700}dd{margin:0}
+label{display:block;font-weight:700;margin:12px 0 4px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:2px solid transparent;border-radius:12px;padding:10px}
+input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--violet)}
+#done{display:none;margin-top:14px}
+@media(prefers-reduced-motion:reduce){.pop{animation-duration:.01s}}
+</style>
+</head>
+<body>
+<main>
+<div class="card">
+  <div class="top"><div class="ring"><span>👑</span></div><div style="flex:1"><b>siya.official ✔️</b><br>Live from the birthday studio</div>
+  <button id="music" aria-pressed="false">🎵 Play</button></div>
+  <div class="photo" id="photo">
+    <div class="stickers">📸🤳✨</div>
+    <h1>Siya’s birthday collab</h1>
+    <p><b>You’re on the VIP guest list!</b><br>Double-tap to send love</p>
+    <div class="stickers">🎂💄🎧🎉</div>
+  </div>
+  <div class="pad">
+    <button class="plain" id="like" aria-label="Like">🤍</button><b><span id="count">0</span> likes</b>
+    <p><b>siya.official</b> Lights, camera, cake! Come dressed like you’re going viral. #SiyasBigDay</p>
+  </div>
+</div>
+<div class="card pad">
+  <h2>The details</h2>
+  <dl><dt>📅 Date</dt><dd>Saturday, 30 January 2027</dd><dt>⏰ Time</dt><dd>4:00 to 6:00 pm</dd><dt>📍 Venue</dt><dd>1701, A Block, Brentwood</dd></dl>
+</div>
+<div class="card pad">
+  <h2>Join the collab (RSVP)</h2>
+  <form id="rsvp">
+    <label for="f">Friend’s name</label><input id="f" required>
+    <label for="p">Parent’s name</label><input id="p" required>
+    <label for="t">Phone number</label><input id="t" type="tel" required>
+    <label for="n">How many people are coming?</label><input id="n" type="number" min="1" max="10" value="1" required>
+    <label for="d">Any dietary requirements?</label><textarea id="d" rows="2" placeholder="Leave blank if none"></textarea>
+    <p><button>Send my RSVP</button></p>
+  </form>
+  <p id="done" role="status"></p>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let liked=false;
+function like(on){liked=on;$("like").textContent=on?"❤️":"🤍";$("count").textContent=on?1:0}
+$("like").onclick=()=>like(!liked);
+$("photo").ondblclick=e=>{like(true);const h=document.createElement("span");h.className="pop";h.textContent="💖";const r=$("photo").getBoundingClientRect();h.style.left=e.clientX-r.left-22+"px";h.style.top=e.clientY-r.top-22+"px";$("photo").append(h);setTimeout(()=>h.remove(),1200)};
+let ac,timer,i=0;
+const notes=[523,659,784,659,880,784,659,587,523,587,659,784,1047,784,659,587];
+function beat(){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type="triangle";o.frequency.value=notes[i++%notes.length];g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.23)}
+$("music").onclick=()=>{if(timer){clearInterval(timer);timer=null}else{ac=ac||new AudioContext();ac.resume();timer=setInterval(beat,230)}$("music").textContent=timer?"⏸ Pause":"🎵 Play";$("music").setAttribute("aria-pressed",!!timer)};
+$("rsvp").onsubmit=e=>{
+  e.preventDefault();
+  const btn=$("rsvp").querySelector("button"),done=$("done");
+  btn.disabled=true;done.style.display="block";done.textContent="Sending…";
+  google.script.run
+    .withSuccessHandler(()=>{$("rsvp").style.display="none";done.textContent="You’re on the list! See you on 30 January 🎉"})
+    .withFailureHandler(()=>{btn.disabled=false;done.textContent="That didn’t send. Please try again."})
+    .saveRsvp({friend:$("f").value,parent:$("p").value,phone:$("t").value,people:$("n").value,diet:$("d").value});
+};
+</script>
+</body>
+</html>
