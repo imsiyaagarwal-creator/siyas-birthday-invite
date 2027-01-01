@@ -77,14 +77,19 @@ let ac,timer,i=0;
 const notes=[523,659,784,659,880,784,659,587,523,587,659,784,1047,784,659,587];
 function beat(){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type="triangle";o.frequency.value=notes[i++%notes.length];g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.23)}
 $("music").onclick=()=>{if(timer){clearInterval(timer);timer=null}else{ac=ac||new AudioContext();ac.resume();timer=setInterval(beat,230)}$("music").textContent=timer?"⏸ Pause":"🎵 Play";$("music").setAttribute("aria-pressed",!!timer)};
-$("rsvp").onsubmit=e=>{
+const SCRIPT_URL="https://script.google.com/macros/s/AKfycbwvIM5yV6vwZjsk6GSuN7omnfW7iO-wU07KVTNtn_OFUz8SrhFO6f1xC9des0IAhKMKfw/exec";
+$("rsvp").onsubmit=async e=>{
   e.preventDefault();
   const btn=$("rsvp").querySelector("button"),done=$("done");
   btn.disabled=true;done.style.display="block";done.textContent="Sending…";
-  google.script.run
-    .withSuccessHandler(()=>{$("rsvp").style.display="none";done.textContent="You’re on the list! See you on 30 January 🎉"})
-    .withFailureHandler(()=>{btn.disabled=false;done.textContent="That didn’t send. Please try again."})
-    .saveRsvp({friend:$("f").value,parent:$("p").value,phone:$("t").value,people:$("n").value,diet:$("d").value});
+  try{
+    const res=await fetch(SCRIPT_URL,{method:"POST",signal:AbortSignal.timeout(20000),
+      body:new URLSearchParams({friend:$("f").value,parent:$("p").value,phone:$("t").value,people:$("n").value,diet:$("d").value})});
+    if(!(await res.json()).ok)throw new Error("not saved");
+    $("rsvp").style.display="none";done.textContent="You’re on the list! See you on 30 January 🎉";
+  }catch(err){
+    btn.disabled=false;done.textContent="We couldn’t confirm your RSVP. Please message Siya’s family.";
+  }
 };
 </script>
 </body>
